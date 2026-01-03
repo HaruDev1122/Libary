@@ -62,34 +62,6 @@ Library.Theme = Theme
 
 local Popups = ScreenGui.Popups
 
--- สร้างปุ่มสำหรับเปิด/ปิด GUI
-local MinimizeButton = Instance.new("ImageButton")
-MinimizeButton.Name = "MinimizeButton"
-MinimizeButton.Image = "rbxassetid://117778293128001"
-MinimizeButton.ImageColor3 = Color3.fromRGB(255, 255, 255)
-MinimizeButton.BackgroundTransparency = 1
-MinimizeButton.Size = UDim2.new(0, 25, 0, 25)
-MinimizeButton.Position = UDim2.new(1, -30, 0, 5)
-MinimizeButton.ZIndex = 10
-MinimizeButton.Parent = ScreenGui
-
--- สร้างปุ่มสำหรับเปิด GUI กลับมา (สำหรับมือถือ)
-local MobileOpenButton = Instance.new("ImageButton")
-MobileOpenButton.Name = "MobileOpenButton"
-MobileOpenButton.Image = "rbxassetid://117778293128001"
-MobileOpenButton.ImageColor3 = Color3.fromRGB(255, 255, 255)
-MobileOpenButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-MobileOpenButton.Size = UDim2.new(0, 50, 0, 50)
-MobileOpenButton.Position = UDim2.new(0, 20, 0.5, -25)
-MobileOpenButton.Visible = false
-MobileOpenButton.ZIndex = 10
-MobileOpenButton.Parent = ScreenGui
-
--- เพิ่มขอบมนให้ปุ่มมือถือ
-local UICorner = Instance.new("UICorner")
-UICorner.CornerRadius = UDim.new(0, 8)
-UICorner.Parent = MobileOpenButton
-
 -- Set default size for UI
 local Glow = ScreenGui.Glow
 Glow.Size = UDim2.fromOffset(Library.sizeX, Library.sizeY)
@@ -102,11 +74,41 @@ local Resize = Filler.Resize
 local Line = Filler.Line
 local Title = Tabs.Frame.Title
 
+-- สร้างปุ่มสำหรับเปิด/ปิด GUI ภายใน Glow
+local MinimizeButton = Instance.new("ImageButton")
+MinimizeButton.Name = "MinimizeButton"
+MinimizeButton.Image = "rbxassetid://117778293128001"
+MinimizeButton.ImageColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeButton.BackgroundTransparency = 1
+MinimizeButton.Size = UDim2.new(0, 25, 0, 25)
+MinimizeButton.Position = UDim2.new(1, -30, 0, 5)
+MinimizeButton.ZIndex = 100 -- เพิ่ม ZIndex ให้สูงขึ้น
+MinimizeButton.Visible = true
+MinimizeButton.Parent = Glow -- เปลี่ยนเป็น Parent ของ Glow แทน ScreenGui
+
+-- สร้างปุ่มสำหรับเปิด GUI กลับมา (สำหรับมือถือ)
+local MobileOpenButton = Instance.new("ImageButton")
+MobileOpenButton.Name = "MobileOpenButton"
+MobileOpenButton.Image = "rbxassetid://117778293128001"
+MobileOpenButton.ImageColor3 = Color3.fromRGB(255, 255, 255)
+MobileOpenButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MobileOpenButton.Size = UDim2.new(0, 50, 0, 50)
+MobileOpenButton.Position = UDim2.new(0, 20, 0.5, -25)
+MobileOpenButton.Visible = false
+MobileOpenButton.ZIndex = 1000 -- ให้สูงมากๆ
+MobileOpenButton.Parent = ScreenGui
+
+-- เพิ่มขอบมนให้ปุ่มมือถือ
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = MobileOpenButton
+
 -- Function สำหรับเปิด/ปิด GUI
 local function toggleGUI()
 	if ScreenGui.Enabled then
 		-- ซ่อน GUI
 		ScreenGui.Enabled = false
+		Glow.Visible = false
 		
 		-- ถ้าเป็นมือถือ ให้แสดงปุ่มเปิด GUI กลับมา
 		if UserInputService.TouchEnabled then
@@ -115,6 +117,7 @@ local function toggleGUI()
 	else
 		-- แสดง GUI
 		ScreenGui.Enabled = true
+		Glow.Visible = true
 		
 		-- ซ่อนปุ่มเปิด GUI สำหรับมือถือ
 		MobileOpenButton.Visible = false
@@ -199,12 +202,14 @@ function Library.new(options)
 	Library.sizeY = options.sizeY
 
 	ScreenGui.Enabled = true
+	Glow.Visible = true
 	Title.Text = options.title
 	Glow.Size = UDim2.fromOffset(options.sizeX, options.sizeY)
 	
 	-- ปรับตำแหน่งปุ่ม minimize ตามขนาด GUI
 	MinimizeButton.Position = UDim2.new(1, -30, 0, 5)
 	MobileOpenButton.Visible = false
+	MinimizeButton.Visible = true
 end
 
 function Library:createAddons(text, imageButton, scrollingFrame, additionalAddons)	
